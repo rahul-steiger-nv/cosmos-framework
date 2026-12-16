@@ -2,12 +2,16 @@
 
 ## What the Nano experiment established
 
-The [measured comparison](evidence-and-nim.md) tested an aggressive policy that made every generation layer
-sparse from step zero. It finished fastest, but moved much farther from the dense video than mixed60 did.
-That experiment changed both time and depth. It cannot tell us whether the prefix or a particular layer
-caused the difference. Test those factors separately before removing an exception.
+In a four-GB300 calibration at 60% target sparsity, 31 of 36 generation layers had higher mean
+relative L2 error over the first ten steps than over the last ten of 35 in the conditional branch.
+That made a dense prefix worth testing. Switching all 36 layers to sparse after ten dense steps still
+caused visible regressions. Keeping six layers dense throughout improved the result.
 
-During Nano tuning, some layers with small representation-space error still caused poor final results.
+To test a new checkpoint, hold the prefix fixed and compare all layers switching against the six
+exceptions. Then hold the exceptions fixed and vary the prefix. The [timed comparison](evidence-and-nim.md)
+of uniform and selective sparsity changes both factors together. It cannot tell you which exception matters.
+
+Large local errors did not always predict visible damage. During Nano tuning, some layers with small representation-space error still caused poor final results.
 A dense-trajectory replay feeds the next block the reference output. It deliberately hides how a perturbation
 affects subsequent states. Rank candidates cheaply with replay, then run complete generations. Keep examples
 that regress as a separate regression set and reserve fresh prompts for the final decision.

@@ -57,8 +57,9 @@ Match checkpoint, precision, cache, CFG and Ulysses degrees across runtimes. Com
 against the routing table above. See the [vLLM-Omni launcher](references/serving.md#four-gpu-text-to-video-smoke-test)
 and [NIM profile and request example](references/evidence-and-nim.md#check-the-deployed-profile).
 
-The [published BF16 benchmark](references/evidence-and-nim.md) measured 109.12 s dense versus 87.61 s
-mixed60 (1.25×) on one GB300. It used a long video and does not establish the best short-request cutoff.
+On one GB300, the [35-step Nano comparison](references/evidence-and-nim.md) took 78.40 s with dense
+BF16 Flash and 64.63 s with mixed60 (1.21×). Keep precision fixed when measuring sparsity.
+Then compare dense Flash with dense Sage before combining the two optimizations.
 
 ## Verify routing on CPU
 

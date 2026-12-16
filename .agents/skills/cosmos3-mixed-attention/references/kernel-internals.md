@@ -8,7 +8,10 @@ SageAttention uses lower-precision arithmetic for parts of attention, including 
 
 The [SubBlock selector](https://github.com/vllm-project/vllm-omni/blob/0f4942faead2873238c02f97fd2f8e19a2ee07fb/vllm_omni/diffusion/attention/block_selection/subblock_topk.py) and executor do different work.
 
-1. Mean-pool Q and K in groups of 16 tokens. For a 256 × 128 tile this gives 16 query summaries and 8 key summaries.
+For one head, picture a row per query and a column per key. A block is the intersection of 256 rows and
+128 columns. Skipping it removes 32,768 pairs for those queries. Other query groups can still use those keys.
+
+1. Average queries and keys separately in groups of 16. Compare the 16 pooled queries with the 8 pooled keys and reduce the 128 dot products to one proxy score with log-sum-exp.
 2. Score candidate tiles from those summaries per query head and query block. Reserve any protected prefix blocks and rank the remaining candidates. Top-k can be exact for these scores while the scores themselves approximate token-level relevance.
 3. FA4 attends to the original tokens in selected blocks. Omitting a block changes both the values available and the softmax normalization. A small but salient feature can disappear in a pooled summary.
 

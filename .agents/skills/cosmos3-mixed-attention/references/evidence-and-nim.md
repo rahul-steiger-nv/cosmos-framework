@@ -1,5 +1,34 @@
 # Evidence and Cosmos NIM deployment
 
+## Choosing a baseline for 35 steps
+
+For a long ordinary request, first compare these three policies at fixed precision. This Cosmos3 Nano
+run used one GB300, BF16 FlashAttention-4, 189 frames at 1280 × 720, seed 42, regional `torch.compile`
+and no diffusion cache. Each median excludes one warmup and covers three runs on the same node.
+
+| Generation policy                              | Median  | Min–max         |
+| ---------------------------------------------- | ------: | --------------: |
+| Dense throughout                               | 78.40 s | 78.40–78.44 s   |
+| Dense for ten steps, then 60% in 30 layers     | 64.63 s | 64.50–64.65 s   |
+| 60% target in all 36 layers from the first step | 54.96 s | 54.80–55.03 s   |
+
+Uniform sparsity changed the table legs and robot gripper in the sample video. The selective run
+preserved those details better. Include small structures and interacting objects in paired reviews.
+One clip cannot establish a quality threshold or the sequence length at which sparsity pays off.
+
+The ten dense steps leave 25 opportunities per eligible layer at 35 steps and 40 at 50 steps.
+Compare speedups within each run. Recheck the dense baseline after software changes. The
+[earlier four-GPU comparison](https://github.com/vllm-project/vllm-omni/pull/7220) favored FA4 by 1.10×.
+With FA4 4.0.0b33 and cuDNN 9.25.1, the four-GB300 medians were 23.52 and 23.58 seconds respectively
+at 35 steps with two-way guidance and two-way Ulysses. That gap was within run-to-run variation.
+
+## Separate dense precision tests
+
+In separate Cosmos NIM tests, dense SageAttention 2.2 improved generation speed by about 10% on Hopper
+and up to 40% on Ada Lovelace. The Ada maximum may reflect thermal throttling. Repeat with stable clocks
+and temperatures before forecasting gains. These measurements cover dense calls only. Check FA4 support
+independently before trying the mixed recipe. Do not multiply the dense and sparse speedups.
+
 ## What the published benchmark measured
 
 The [vLLM-Omni validation report](https://github.com/vllm-project/vllm-omni/pull/8583#issue-article) compares three Cosmos3 Nano policies at revision `edacaf718243`. One GB300 ran them sequentially with BF16, regional `torch.compile`, SeaCache off and seed 42. The workload generated 189 frames at 1280 × 720 over 50 denoising steps. Timing includes decode and ends before video encoding. Each policy had one excluded warmup and three measured runs.

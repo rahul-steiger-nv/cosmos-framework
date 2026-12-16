@@ -10,7 +10,7 @@ For a first Nano screen, use 32 representative prompts and 35 steps with the fir
 
 ## 2. Screen on the dense trajectory
 
-For each representative shape, discard candidates that consistently lose to dense after including block selection. For the remaining candidates, collect paired outputs on steps 10–34 in the example above.
+For each representative shape, discard candidates that consistently lose to dense after including block selection. When choosing the prefix, probe all steps 0–34, including calls the deployed recipe keeps dense. When the first ten steps are fixed, screen only steps 10–34. Keep guidance branches separate.
 
 ```text
 for each eligible attention call:
@@ -22,7 +22,7 @@ for each eligible attention call:
     return reference
 ```
 
-Accumulate in FP32 over valid tokens. Record near-zero reference norms separately. This relative MSE is squared relative L2. Summarize mean, p95, maximum and sample count per layer and candidate. Inspect the worst prompts and steps before aggregating across shapes. Keep instrumentation outside compiled model code and out of timing runs.
+Accumulate in FP32 over valid tokens. Record near-zero reference norms separately. This relative MSE is squared relative L2. To reproduce the [Nano screen](experimental-lessons.md), take the square root per call before averaging by layer over steps 0–9 and 25–34. Summarize mean, p95, maximum and sample count per layer and candidate. Inspect the worst prompts and steps before aggregating across shapes. Keep instrumentation outside compiled model code and out of timing runs.
 
 Returning the dense output gives every candidate identical inputs. It also suppresses accumulated drift. A low average can hide a brief conditioning failure. Even uniformly small local errors may steer later denoising toward a different result.
 
